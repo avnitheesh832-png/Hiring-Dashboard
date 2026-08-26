@@ -89,6 +89,26 @@ def add_role(form):
     return enrich(rec)
 
 
+def update_role(ref, form):
+    """Update editable fields of an existing role; ref and createdAt are preserved."""
+    fields = ("role", "brand", "location", "func", "level", "budget", "prio",
+              "requestedBy", "approvedBy", "target", "jd")
+    with _lock:
+        raw = _read_raw()
+        for r in raw:
+            if r.get("ref") == ref:
+                for k in fields:
+                    if k in form:
+                        r[k] = form.get(k, "").strip()
+                if form.get("stage"):
+                    r["status"] = form.get("stage")
+                if "notes" in form:
+                    r["updateHR"] = form.get("notes", "").strip()
+                _write_raw(raw)
+                return enrich(r)
+    return None
+
+
 def delete_role(ref):
     with _lock:
         raw = _read_raw()

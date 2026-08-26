@@ -51,6 +51,16 @@ def api_add_role():
 def api_delete_role(ref):
     return jsonify({"ok": store.delete_role(ref)})
 
+@app.route("/api/roles/<ref>", methods=["PUT"])
+def api_update_role(ref):
+    form = request.get_json(force=True, silent=True) or {}
+    if not form.get("role") or not form.get("brand") or not form.get("requestedBy"):
+        return jsonify({"error": "role, brand and requestedBy are required"}), 400
+    rec = store.update_role(ref, form)
+    if not rec:
+        return jsonify({"error": "not found"}), 404
+    return jsonify({"ok": True, "ref": ref})
+
 
 # ----- backups -----
 @app.route("/api/backup/download")
@@ -105,12 +115,17 @@ def api_restore_saved(name):
 def _start_scheduler():
     if not config.ENABLE_SCHEDULER:
         return
-    from apscheduler.schedulers.background import BackgroundScheduler
-    sched = BackgroundScheduler(timezone=config.TIMEZONE)
-    sched.add_job(lambda: backup.run_backup(email=True), "cron",
-                  hour=config.BACKUP_HOUR, minute=0, id="daily_backup", replace_existing=True)
-    sched.start()
-    app.logger.info("Scheduler started: daily backup %02d:00 %s", config.BACKUP_HOUR, config.TIMEZONE)
+    try:
+        from apscheduler.schedulers.background import BackgroundScheduler
+        sched = BackgroundScheduler(timezone=config.TIMEZONE)
+        sched.add_job(lambda: backup.run_backup(email=True), "cron",
+                      hour=config.BACKUP_HOUR, minute=0, id="daily_backup", replace_existing=True)
+        sched.start()
+        app.logger.info("Scheduler started: daily backup %02d:00 %s", config.BACKUP_HOUR, config.TIMEZONE)
+    except Exception as e:
+        # Never let a scheduler problem take down the web process.
+        app.logger.warning("Scheduler not started (%s). App runs; daily email backup is off "
+                           "until fixed — manual backup/download still work.", e)
 
 _start_scheduler()
 
