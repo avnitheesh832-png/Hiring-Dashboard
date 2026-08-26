@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sumwon · Hiring Dashboard 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=Urbanist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <div class="emblem">S</div>
+      <div class="brand-w"><b>Hiring 2026</b><span>Sumwon Studios</span></div>
+    </div>
+    <nav>
+      <div class="nav-eyebrow">Overview</div>
+      <div class="nav-item active" data-view="summary">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Summary</div>
+      <div class="nav-eyebrow">Manage</div>
+      <div class="nav-item" data-view="requisitions">
+        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1.2"/><circle cx="3.5" cy="12" r="1.2"/><circle cx="3.5" cy="18" r="1.2"/></svg>Requisitions</div>
+      <div class="nav-item" data-view="add">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Add Role</div>
+      <div class="nav-eyebrow">Safety</div>
+      <div class="nav-item" data-view="backups">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Backups</div>
+    </nav>
+    <div class="rail-foot">Data saved in this app<br>JSON backup emailed daily</div>
+  </aside>
+
+  <main>
+    <div class="masthead">
+      <div>
+        <div class="eyebrow">Sumwon Studios · FY2026</div>
+        <h1 id="mh-title">Hiring <i>Summary</i></h1>
+      </div>
+      <div class="sync" id="sync"><span class="dot" id="sync-dot"></span> <span id="sync-text">Loading…</span></div>
+    </div>
+
+    <div class="banner" id="banner"></div>
+
+    <!-- SUMMARY -->
+    <section class="view active" id="view-summary">
+      <div id="summary-body"><div class="loading">Loading…</div></div>
+    </section>
+
+    <!-- REQUISITIONS -->
+    <section class="view" id="view-requisitions">
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+          <input id="search" type="text" placeholder="Search role, brand, function, person…" />
+        </div>
+        <div class="chips" id="status-chips">
+          <div class="chip active" data-status="all">All</div>
+          <div class="chip" data-status="g">On track</div>
+          <div class="chip" data-status="a">Attention</div>
+          <div class="chip" data-status="r">Closed</div>
+        </div>
+        <button class="btn btn-primary push-right" data-view="add">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New requisition</button>
+      </div>
+      <div class="table-wrap"><div class="scroll">
+        <table>
+          <thead><tr>
+            <th>Ref</th><th>Role</th><th>Brand</th><th>Location</th><th>Function</th>
+            <th>Status</th><th>Priority</th><th>Budget</th><th>Requested by</th>
+            <th>Approved by</th><th>HR update</th><th></th>
+          </tr></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div></div>
+      <div style="height:40px"></div>
+    </section>
+
+    <!-- ADD ROLE -->
+    <section class="view" id="view-add">
+      <div class="form-card">
+        <div class="form-head">
+          <div class="fh-em">+</div>
+          <div><h2>New requisition</h2><p>Raise a role for approval. It's saved in the app and appears here instantly.</p></div>
+        </div>
+        <div class="fgrid">
+          <div class="field col-2"><label>Role title <i>*</i></label><input id="f-role" type="text" placeholder="e.g. Senior Womenswear Designer" /></div>
+          <div class="field"><label>Headcount</label><input id="f-count" type="number" value="1" min="1" /></div>
+
+          <div class="field"><label>Brand <i>*</i></label><select id="f-brand"></select></div>
+          <div class="field"><label>Function</label><select id="f-func"></select></div>
+          <div class="field"><label>Level</label>
+            <select id="f-level"><option>Intern</option><option>Associate</option><option>Mid</option><option selected>Senior</option><option>Lead</option><option>Head of</option><option>Director</option></select></div>
+
+          <div class="field"><label>Location</label>
+            <select id="f-loc"><option selected>DXB</option><option>UK</option><option>MCR</option><option>Remote</option></select></div>
+          <div class="field"><label>Budget</label><input id="f-budget" type="text" placeholder="e.g. dh30,000 or £40,000" /></div>
+          <div class="field"><label>Priority</label>
+            <select id="f-prio-code"><option value="p0">p0 — critical</option><option value="p1" selected>p1 — high</option><option value="p2">p2 — medium</option><option value="p3">p3 — low</option></select></div>
+
+          <div class="field"><label>Requested by <i>*</i></label><select id="f-req"></select></div>
+          <div class="field"><label>Approved by</label><select id="f-app"><option value="">Pending approval</option></select>
+            <span class="hint">Leave blank to raise as "Pending approval"</span></div>
+          <div class="field"><label>Target start</label><input id="f-target" type="date" /></div>
+
+          <div class="field col-2"><label>JD / brief link</label><input id="f-jd" type="url" placeholder="Paste a Google Doc or any URL…" /></div>
+          <div class="field"><label>Status</label>
+            <select id="f-stage">
+              {% for s in status_options %}<option{% if s == 'Requested' %} selected{% endif %}>{{ s }}</option>{% endfor %}
+            </select></div>
+
+          <div class="field col-3"><label>Notes</label><textarea id="f-notes" placeholder="Context, replacement vs. new headcount, budget justification…"></textarea></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" id="save-role">
+            <svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2"><path d="M5 12l5 5L20 7"/></svg>Save requisition</button>
+          <button class="btn btn-ghost" data-view="requisitions">Cancel</button>
+        </div>
+      </div>
+      <div style="height:40px"></div>
+    </section>
+
+    <!-- BACKUPS -->
+    <section class="view" id="view-backups">
+      <div class="bk-head">
+        <button class="btn btn-primary" id="dl-now">
+          <svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download backup now</button>
+        <button class="btn btn-ghost" id="run-backup">Run + email backup</button>
+        <label class="btn btn-ghost" for="restore-file" style="cursor:pointer">Restore from file…</label>
+        <input id="restore-file" type="file" accept="application/json,.json" style="display:none" />
+        <div class="bk-note" id="bk-note">A full JSON snapshot is emailed every day. Download one any time, or restore from a saved snapshot below.</div>
+      </div>
+      <div class="section-label">Saved snapshots</div>
+      <div class="bk-list" id="bk-list"><div class="bk-empty">Loading…</div></div>
+      <div style="height:40px"></div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"><span class="t-dot"></span><span id="toast-msg"></span></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
