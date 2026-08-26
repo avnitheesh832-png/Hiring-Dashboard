@@ -10,7 +10,7 @@ const RAG_META = {
 const REQUESTERS = ["Nitin", "Kam", "Zee", "Nitheesh", "Shailen", "Gabe", "Tanmay",
   "Penelope Evans", "Victoria Arnison", "Lauren Bullock", "Sara Diaz", "Annie Poole",
   "Ilona Derzhynska", "Helen Bowen", "Mark Seagrave"];
-const APPROVERS = ["Nitin", "Kam", "Zee"];
+const APPROVERS = ["Nitin", "Kam", "Zee", "Nitheesh"];
 const BASE_BRANDS = ["Missguided", "Missguided x Playboy", "Sumwon Women", "Sumwon Men",
   "Sumwon Men x Playboy", "Sumwon Kids", "Aiirz", "Baby Phat", "KIZN", "KSTM",
   "11SKNDS", "BALR.", "Everlast", "Central", "TBC"];
@@ -18,7 +18,7 @@ const BASE_FUNCS = ["Design", "Buying", "Merch", "Marketing", "Digital Trade",
   "Operations", "Finance", "IT", "Tech", "Studio", "Pricing", "HR", "People", "Legal", "C-suite"];
 
 let state = {roles: [], fx: 4.7};
-let filterStatus = "all", searchTerm = "";
+let filterStatus = "all", searchTerm = "", editingRef = null;
 
 const initials = n => (n || "").split(/[\s×x]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
 const esc = s => (s || "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
@@ -55,7 +55,9 @@ function go(view) {
 }
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-view]");
-  if (el) go(el.dataset.view);
+  if (!el) return;
+  if (el.dataset.view === "add") startAdd();
+  else go(el.dataset.view);
 });
 
 /* ---------------- summary ---------------- */
@@ -168,6 +170,7 @@ function renderTable() {
       <td style="max-width:220px;white-space:normal">${esc(r.updateHR || "")}</td>
       <td><div class="links">
         ${r.jd ? `<a class="lnk" href="${esc(r.jd)}" target="_blank" rel="noopener">JD</a>` : ''}
+        <button class="lnk edit" data-edit="${esc(r.ref)}" title="Edit requisition"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
         <button class="lnk del" data-del="${esc(r.ref)}" title="Delete requisition"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
       </div></td>
     </tr>`).join("");
@@ -187,6 +190,8 @@ document.getElementById("status-chips").addEventListener("click", e => {
 document.getElementById("search").addEventListener("input", e => { searchTerm = e.target.value; renderTable(); });
 
 document.getElementById("table-body").addEventListener("click", async e => {
+  const edit = e.target.closest("[data-edit]");
+  if (edit) { openEdit(edit.dataset.edit); return; }
   const b = e.target.closest("[data-del]"); if (!b) return;
   const ref = b.dataset.del;
   if (!confirm("Delete " + ref + "? This can't be undone.")) return;
@@ -215,6 +220,58 @@ function populateForm() {
 }
 
 const val = id => document.getElementById(id).value.trim();
+
+/* switch the shared form between "add" and "edit" */
+function setFormMode(mode) {
+  document.getElementById("form-title").textContent = mode === "edit" ? "Edit requisition" : "New requisition";
+  document.getElementById("save-label").textContent = mode === "edit" ? "Save changes" : "Save requisition";
+}
+function setSel(id, value) {
+  const sel = document.getElementById(id);
+  if (value && ![...sel.options].some(o => o.value === value || o.text === value))
+    sel.insertAdjacentHTML("beforeend", `<option>${esc(value)}</option>`);
+  sel.value = value || "";
+}
+function resetForm() {
+  ["f-role", "f-budget", "f-jd", "f-notes", "f-target"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("f-count").value = 1;
+  document.getElementById("f-brand").value = "";
+  document.getElementById("f-func").selectedIndex = 0;
+  document.getElementById("f-level").value = "Senior";
+  document.getElementById("f-loc").value = "DXB";
+  document.getElementById("f-prio-code").value = "p1";
+  document.getElementById("f-req").value = "";
+  document.getElementById("f-app").value = "";
+  document.getElementById("f-stage").value = "Requested";
+}
+function startAdd() {
+  editingRef = null;
+  resetForm();
+  setFormMode("add");
+  go("add");
+}
+function openEdit(ref) {
+  const r = state.roles.find(x => x.ref === ref);
+  if (!r) return;
+  editingRef = ref;
+  document.getElementById("f-role").value = r.role || "";
+  document.getElementById("f-budget").value = r.budget || "";
+  document.getElementById("f-target").value = r.target || "";
+  document.getElementById("f-jd").value = r.jd || "";
+  document.getElementById("f-notes").value = r.updateHR || "";
+  document.getElementById("f-count").value = 1;
+  setSel("f-brand", r.brand);
+  setSel("f-func", r.func);
+  setSel("f-level", r.level || "Senior");
+  setSel("f-loc", r.location || "DXB");
+  setSel("f-prio-code", r.prio || "p1");
+  setSel("f-req", r.requestedBy);
+  setSel("f-app", r.approvedBy || "");
+  setSel("f-stage", r.status || "Requested");
+  setFormMode("edit");
+  go("add");
+}
+
 document.getElementById("save-role").addEventListener("click", async () => {
   const payload = {
     role: val("f-role"), brand: val("f-brand"), func: val("f-func"), level: val("f-level"),
@@ -224,14 +281,17 @@ document.getElementById("save-role").addEventListener("click", async () => {
   };
   if (!payload.role || !payload.brand || !payload.requestedBy)
     return toast("Add role title, brand and requester", true);
+  const editing = editingRef;
   const btn = document.getElementById("save-role"); btn.disabled = true;
   try {
-    const res = await fetch("/api/roles", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+    const res = await fetch(editing ? "/api/roles/" + encodeURIComponent(editing) : "/api/roles",
+      {method: editing ? "PUT" : "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
     const out = await res.json();
     if (!res.ok) throw new Error(out.error || "Save failed");
-    ["f-role", "f-budget", "f-jd", "f-notes", "f-target"].forEach(id => document.getElementById(id).value = "");
+    editingRef = null;
+    setFormMode("add");
     await fetchData();
-    toast(out.ref + " — " + payload.role + " saved");
+    toast(out.ref + (editing ? " — changes saved" : " — " + payload.role + " saved"));
     go("requisitions");
   } catch (e) { toast(e.message, true); }
   finally { btn.disabled = false; }
