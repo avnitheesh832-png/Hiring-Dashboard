@@ -10,7 +10,7 @@ const RAG_META = {
 const REQUESTERS = ["Nitin", "Kam", "Zee", "Nitheesh", "Shailen", "Gabe", "Tanmay",
   "Penelope Evans", "Victoria Arnison", "Lauren Bullock", "Sara Diaz", "Annie Poole",
   "Ilona Derzhynska", "Helen Bowen", "Mark Seagrave"];
-const APPROVERS = ["Nitin", "Kam", "Zee", "Nitheesh"];
+const APPROVERS = ["Nitin", "Kam", "Zee"];
 const BASE_BRANDS = ["Missguided", "Missguided x Playboy", "Sumwon Women", "Sumwon Men",
   "Sumwon Men x Playboy", "Sumwon Kids", "Aiirz", "Baby Phat", "KIZN", "KSTM",
   "11SKNDS", "BALR.", "Everlast", "Central", "TBC"];
