@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+backups/
+data/
+*.json.bak
+.DS_Store
